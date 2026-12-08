@@ -11,8 +11,16 @@ builder.Services.AddOpenApi();
 // Register application services
 builder.Services.AddScoped<DatabaseConnection>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<DatabaseInitializer>();
 
 var app = builder.Build();
+
+// Initialize database schema
+using (var scope = app.Services.CreateScope())
+{
+    var dbInitializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
+    await dbInitializer.InitializeAsync();
+}
 
 // OpenAPI
 if (app.Environment.IsDevelopment())
